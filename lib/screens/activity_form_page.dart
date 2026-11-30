@@ -18,6 +18,10 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
   final _noteController = TextEditingController();
 
   String? _category;
+  bool _isSubmitting = false;
+  bool _simulateFailure = false;
+  String? _submitMessage;
+  bool _submitSucceeded = false;
 
   final List<String> categories = ['สุขภาพ', 'การเรียน', 'พักผ่อน'];
 
@@ -39,46 +43,66 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
     super.dispose();
   }
 
-  void _submitForm() {
+  Future<void> _submitForm() async {
+    if (_isSubmitting) return;
     if (!_formKey.currentState!.validate()) {
       return;
     }
 
-    final now = DateTime.now();
-    const thaiMonths = [
-      '',
-      'ม.ค.',
-      'ก.พ.',
-      'มี.ค.',
-      'เม.ย.',
-      'พ.ค.',
-      'มิ.ย.',
-      'ก.ค.',
-      'ส.ค.',
-      'ก.ย.',
-      'ต.ค.',
-      'พ.ย.',
-      'ธ.ค.',
-    ];
-    final formattedDate =
-        '${now.day} ${thaiMonths[now.month]} ${now.year + 543}';
+    setState(() {
+      _isSubmitting = true;
+      _submitMessage = null;
+    });
 
-    final activity = Activity(
-      id: widget.activity?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
-      title: _nameController.text.trim(),
-      category: _category!,
-      detail: _noteController.text.trim(),
-      date: widget.activity?.date ?? formattedDate,
-    );
-    if (widget.store != null) {
-      if (widget.activity == null) {
-        widget.store!.add(activity);
-      } else {
-        widget.store!.update(activity);
+    try {
+      await (widget.store ?? ActivityStore()).fakeSubmit(
+        fail: _simulateFailure,
+      );
+
+      if (!mounted) return;
+      final now = DateTime.now();
+      const thaiMonths = [
+        '', 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
+        'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.',
+      ];
+      final formattedDate = '${now.day} ${thaiMonths[now.month]} ${now.year + 543}';
+      final activity = Activity(
+        id: widget.activity?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
+        title: _nameController.text.trim(),
+        category: _category!,
+        detail: _noteController.text.trim(),
+        date: widget.activity?.date ?? formattedDate,
+      );
+
+      if (widget.store != null) {
+        if (widget.activity == null) {
+          widget.store!.add(activity);
+        } else {
+          widget.store!.update(activity);
+        }
       }
-      Navigator.pop(context);
-    } else {
-      Navigator.pop(context, activity);
+
+      setState(() {
+        _submitSucceeded = true;
+        _submitMessage = 'บันทึกสำเร็จ';
+        _isSubmitting = false;
+      });
+      // Keep the result visible briefly, then return to the activity list.
+      await Future<void>.delayed(const Duration(milliseconds: 1500));
+      if (mounted) Navigator.pop(context, activity);
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _submitSucceeded = false;
+          _submitMessage = 'บันทึกไม่สำเร็จ';
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSubmitting = false;
+        });
+      }
     }
   }
 
@@ -168,14 +192,45 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
 
               const SizedBox(height: 24),
 
+              SwitchListTile(
+                key: const Key('simulate_failure_switch'),
+                contentPadding: EdgeInsets.zero,
+                title: const Text('จำลองผลผิดพลาด'),
+                subtitle: const Text('ใช้ทดลองกรณีบันทึกไม่สำเร็จ'),
+                value: _simulateFailure,
+                onChanged: _isSubmitting
+                    ? null
+                    : (value) => setState(() => _simulateFailure = value),
+              ),
+
+              if (_isSubmitting) ...[
+                const SizedBox(height: 8),
+                const Center(child: CircularProgressIndicator()),
+                const SizedBox(height: 8),
+                const Center(child: Text('กำลังรอผล…')),
+              ] else if (_submitMessage != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  _submitMessage!,
+                  key: const Key('submit_result'),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: _submitSucceeded ? Colors.green : Colors.red,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+
+              const SizedBox(height: 12),
+
               // Submit Button
               ElevatedButton(
                 key: const Key('submit_button'),
-                onPressed: _submitForm,
+                onPressed: _isSubmitting ? null : _submitForm,
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
-                child: const Text('บันทึกกิจกรรม', style: TextStyle(fontSize: 16)),
+                child: Text(_isSubmitting ? 'กำลังบันทึก…' : 'บันทึกกิจกรรม', style: const TextStyle(fontSize: 16)),
               ),
             ],
           ),
