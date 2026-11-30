@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import '../state/activity_store.dart';
 
 class ActivityFormPage extends StatefulWidget {
-  const ActivityFormPage({super.key});
+  const ActivityFormPage({super.key, this.store, this.activity});
+
+  final ActivityStore? store;
+  final Activity? activity;
 
   @override
   State<ActivityFormPage> createState() => _ActivityFormPageState();
@@ -16,6 +20,17 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
   String? _category;
 
   final List<String> categories = ['สุขภาพ', 'การเรียน', 'พักผ่อน'];
+
+  @override
+  void initState() {
+    super.initState();
+    final activity = widget.activity;
+    if (activity != null) {
+      _nameController.text = activity.title;
+      _noteController.text = activity.detail;
+      _category = activity.category;
+    }
+  }
 
   @override
   void dispose() {
@@ -48,20 +63,29 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
     final formattedDate =
         '${now.day} ${thaiMonths[now.month]} ${now.year + 543}';
 
-    final item = <String, String>{
-      'title': _nameController.text.trim(),
-      'category': _category!,
-      'detail': _noteController.text.trim(),
-      'date': formattedDate,
-    };
-
-    Navigator.pop(context, item);
+    final activity = Activity(
+      id: widget.activity?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
+      title: _nameController.text.trim(),
+      category: _category!,
+      detail: _noteController.text.trim(),
+      date: widget.activity?.date ?? formattedDate,
+    );
+    if (widget.store != null) {
+      if (widget.activity == null) {
+        widget.store!.add(activity);
+      } else {
+        widget.store!.update(activity);
+      }
+      Navigator.pop(context);
+    } else {
+      Navigator.pop(context, activity);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('เพิ่มกิจกรรม')),
+      appBar: AppBar(title: Text(widget.activity == null ? 'เพิ่มกิจกรรม' : 'แก้ไขกิจกรรม')),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Form(

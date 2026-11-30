@@ -1,221 +1,105 @@
 import 'package:flutter/material.dart';
 
+import '../state/activity_store.dart';
 import 'activity_detail_page.dart';
 import 'activity_form_page.dart';
 
 class ActivityListPage extends StatefulWidget {
-  const ActivityListPage({super.key});
+  const ActivityListPage({super.key, this.store});
+
+  final ActivityStore? store;
 
   @override
   State<ActivityListPage> createState() => _ActivityListPageState();
 }
 
 class _ActivityListPageState extends State<ActivityListPage> {
-  final List<Map<String, String>> _activities = [
-    {
-      'title': 'เดินเล่น',
-      'date': '24 ต.ค. 2026',
-      'detail': 'เดินในสวน',
-      'category': 'พักผ่อน',
-    },
-    {
-      'title': 'อ่านหนังสือ',
-      'date': '23 ต.ค. 2026',
-      'detail': 'อ่าน 20 นาที',
-      'category': 'การเรียน',
-    },
-    {
-      'title': 'ออกกำลัง1',
-      'date': '22 ต.ค. 2026',
-      'detail': 'ยืดกล้ามเนื้อ',
-      'category': 'สุขภาพ',
-    },
-    {
-      'title': 'ออกกำลัง2',
-      'date': '22 ต.ค. 2026',
-      'detail': 'ยืดกล้ามเนื้อ',
-      'category': 'สุขภาพ',
-    },
-    {
-      'title': 'ออกกำลัง3',
-      'date': '22 ต.ค. 2026',
-      'detail': 'ยืดกล้ามเนื้อ',
-      'category': 'สุขภาพ',
-    },
-    {
-      'title': 'ออกกำลัง4',
-      'date': '22 ต.ค. 2026',
-      'detail': 'ยืดกล้ามเนื้อ',
-      'category': 'สุขภาพ',
-    },
-    {
-      'title': 'ออกกำลัง5',
-      'date': '22 ต.ค. 2026',
-      'detail': 'ยืดกล้ามเนื้อ',
-      'category': 'สุขภาพ',
-    },
-    {
-      'title': 'ออกกำลัง6',
-      'date': '22 ต.ค. 2026',
-      'detail': 'ยืดกล้ามเนื้อ',
-      'category': 'สุขภาพ',
-    },
-    {
-      'title': 'ออกกำลัง7',
-      'date': '22 ต.ค. 2026',
-      'detail': 'ยืดกล้ามเนื้อ',
-      'category': 'สุขภาพ',
-    },
-    {
-      'title': 'ออกกำลัง8',
-      'date': '22 ต.ค. 2026',
-      'detail': 'ยืดกล้ามเนื้อ',
-      'category': 'สุขภาพ',
-    },
-    {
-      'title': 'ออกกำลัง9',
-      'date': '22 ต.ค. 2026',
-      'detail': 'ยืดกล้ามเนื้อ',
-      'category': 'สุขภาพ',
-    },
-    {
-      'title': 'ออกกำลัง10',
-      'date': '22 ต.ค. 2026',
-      'detail': 'ยืดกล้ามเนื้อ',
-      'category': 'สุขภาพ',
-    },
-    {
-      'title': 'ออกกำลัง11',
-      'date': '22 ต.ค. 2026',
-      'detail': 'ยืดกล้ามเนื้อ',
-      'category': 'สุขภาพ',
-    },
-    {
-      'title': 'ออกกำลัง12',
-      'date': '22 ต.ค. 2026',
-      'detail': 'ยืดกล้ามเนื้อ',
-      'category': 'สุขภาพ',
-    },
-    {
-      'title': 'ออกกำลัง13',
-      'date': '22 ต.ค. 2026',
-      'detail': 'ยืดกล้ามเนื้อ',
-      'category': 'สุขภาพ',
-    },
-    {
-      'title': 'ออกกำลัง14',
-      'date': '22 ต.ค. 2026',
-      'detail': 'ยืดกล้ามเนื้อ',
-      'category': 'สุขภาพ',
-    },
-    {
-      'title':
-          'การออกกำลังกาย เป็นกิจกรรมทางกายใด ๆ ก็ได้ที่เสริมหรือคงสภาพ สมรรถภาพทางกาย ความแข็งแรงและ สุขภาพ',
-      'date': '22 ต.ค. 2026',
-      'detail': 'ยืดกล้ามเนื้อ',
-      'category': 'สุขภาพ',
-    },
-  ];
+  late final ActivityStore _store = widget.store ?? ActivityStore();
 
-  Future<void> _navigateToForm() async {
-    final result = await Navigator.push<Map<String, String>>(
+  Future<void> _openForm([Activity? activity]) async {
+    await Navigator.push<void>(
       context,
-      MaterialPageRoute<Map<String, String>>(
-        builder: (context) => const ActivityFormPage(),
+      MaterialPageRoute<void>(
+        builder: (_) => ActivityFormPage(store: _store, activity: activity),
       ),
     );
+  }
 
-    if (result != null) {
-      setState(() {
-        _activities.insert(0, result);
-      });
-    }
+  Future<void> _delete(Activity activity) async {
+    final shouldDelete = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('ลบกิจกรรม?'),
+        content: Text('ต้องการลบ “${activity.title}” หรือไม่'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('ยกเลิก')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('ลบ')),
+        ],
+      ),
+    );
+    if (shouldDelete == true) _store.removeById(activity.id);
+  }
+
+  @override
+  void dispose() {
+    if (widget.store == null) _store.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('กิจกรรม')),
-      body: _activities.isEmpty
-          ? const Center(child: Text('ยังไม่มีกิจกรรม'))
-          : ListView.separated(
-              itemCount: _activities.length,
-              separatorBuilder: (context, index) => const Divider(height: 1),
-              itemBuilder: (context, index) {
-                final item = _activities[index];
-                final category = item['category'];
-
-                return InkWell(
-                  onTap: () {
-                    Navigator.push<void>(
-                      context,
-                      MaterialPageRoute<void>(
-                        builder: (context) => ActivityDetailPage(item: item),
-                      ),
-                    );
-                  },
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                item['title']!,
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                item['date']!,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: Colors.grey[600],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        if (category != null && category.isNotEmpty)
-                          Container(
-                            margin: const EdgeInsets.only(left: 8),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .primaryContainer,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              category,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onPrimaryContainer,
-                              ),
-                            ),
-                          ),
-                      ],
+      body: ListenableBuilder(
+        listenable: _store,
+        builder: (context, _) {
+          final activities = _store.activities;
+          if (activities.isEmpty) return const Center(child: Text('ยังไม่มีกิจกรรม'));
+          return ListView.separated(
+            itemCount: activities.length,
+            separatorBuilder: (_, __) => const Divider(height: 1),
+            itemBuilder: (context, index) {
+              final activity = activities[index];
+              return ListTile(
+                key: ValueKey(activity.id),
+                onTap: () => _openForm(activity),
+                title: Text(activity.title),
+                subtitle: Text(activity.date),
+                leading: IconButton(
+                  tooltip: 'ดูรายละเอียด',
+                  icon: const Icon(Icons.info_outline),
+                  onPressed: () => Navigator.push<void>(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => ActivityDetailPage(item: {
+                        'title': activity.title,
+                        'date': activity.date,
+                        'detail': activity.detail,
+                        'category': activity.category,
+                      }),
                     ),
                   ),
-                );
-              },
-            ),
+                ),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (activity.category.isNotEmpty) Chip(label: Text(activity.category)),
+                    IconButton(
+                      key: Key('delete_${activity.id}'),
+                      tooltip: 'ลบกิจกรรม',
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: () => _delete(activity),
+                    ),
+                  ],
+                ),
+              );
+            },
+          );
+        },
+      ),
       floatingActionButton: FloatingActionButton(
         key: const Key('add_activity_fab'),
-        onPressed: _navigateToForm,
+        onPressed: () => _openForm(),
         tooltip: 'เพิ่มกิจกรรม',
         child: const Icon(Icons.add),
       ),

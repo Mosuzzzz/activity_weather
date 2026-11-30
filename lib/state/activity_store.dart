@@ -6,40 +6,44 @@ class Activity {
     final String title;
     final String date;
     final String detail;
+    final String category;
 
-    const Activity({required this.id, required this.title, this.date = '', this.detail = ''});
+    const Activity({required this.id, required this.title, this.date = '', this.detail = '', this.category = ''});
 
 
-    Activity copyWith({String? id, String? title,String? date,String? detail}) {
+    Activity copyWith({String? id, String? title,String? date,String? detail, String? category}) {
         return Activity(
         id: id ?? this.id,
         title: title ?? this.title,
         date: date ?? this.date,
-        detail: detail ?? this.detail
+        detail: detail ?? this.detail,
+        category: category ?? this.category,
         );
       }
   }
 
 
 class ActivityStore extends ChangeNotifier {
-  final List<Activity> _activitys = [];
+  final List<Activity> _activities = [];
 
-  List<Activity> get titles => List.unmodifiable(_activitys);
+  List<Activity> get activities => List.unmodifiable(_activities);
 
   void add(Activity activity) {
-    _activitys.add(activity);
+    _activities.add(activity);
     notifyListeners();
   }
 
-  void updateAt(int index, Activity activity) {
-    if (index < 0 || index >= _activitys.length) return;
-    _activitys[index] = activity;
+  void update(Activity activity) {
+    final index = _activities.indexWhere((item) => item.id == activity.id);
+    if (index == -1) return;
+    _activities[index] = activity;
     notifyListeners();
   }
 
-  void removeAt(int index) {
-    if (index < 0 || index >= _activitys.length) return;
-    _activitys.removeAt(index);
+  void removeById(String id) {
+    final index = _activities.indexWhere((item) => item.id == id);
+    if (index == -1) return;
+    _activities.removeAt(index);
     notifyListeners();
   }
 
