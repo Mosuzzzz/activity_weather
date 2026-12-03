@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'screens/activity_list_page.dart';
 
 void main() {
