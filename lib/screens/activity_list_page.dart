@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../state/activity_store.dart';
+import '../state/auth_actions.dart';
 import 'activity_detail_page.dart';
 import 'activity_form_page.dart';
+import 'auth_page.dart';
 
 class ActivityListPage extends StatefulWidget {
   const ActivityListPage({super.key, this.store});
@@ -49,7 +52,22 @@ class _ActivityListPageState extends State<ActivityListPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('กิจกรรม')),
+      appBar: AppBar(
+        title: const Text('กิจกรรม'),
+        actions: [
+          IconButton(
+            key: const Key('account_button'),
+            tooltip: 'บัญชีผู้ใช้',
+            icon: const Icon(Icons.account_circle_outlined),
+            onPressed: () => Navigator.push<void>(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => AuthPage(actions: AuthActions(Supabase.instance.client)),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: ListenableBuilder(
         listenable: _store,
         builder: (context, _) {
