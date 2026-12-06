@@ -1,24 +1,26 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../data/profile_repository.dart';
+
 class AuthActions {
   AuthActions(this.client);
   final SupabaseClient client;
 
   /// สมัครพร้อมเก็บชื่อไว้ใน user metadata (display_name)
   /// ถ้าได้ session ทันที จะบันทึกชื่อลงตาราง profiles ด้วย
-  Future<AuthResponse> signUp(String email, String password, String name) async {
+  Future<AuthResponse> signUp(
+    String email,
+    String password,
+    String name,
+  ) async {
     final response = await client.auth.signUp(
       email: email,
       password: password,
       data: {'display_name': name},
     );
-    final user = response.user;
-    if (response.session != null && user != null) {
+    if (response.session != null) {
       try {
-        await client.from('profiles').upsert({
-          'user_id': user.id,
-          'display_name': name,
-        });
+        await ProfileRepository(client).saveProfile(name: name, city: null);
       } catch (_) {
         // ชื่อยังอยู่ใน metadata ProfileForm จะใช้ค่านั้นแทน
       }

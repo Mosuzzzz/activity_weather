@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../data/profile_repository.dart';
 import '../state/auth_actions.dart';
-import '../state/profile_actions.dart';
 import 'auth_form.dart';
 import 'profile_form.dart';
 import 'register_page.dart';
@@ -75,7 +75,7 @@ class _AuthPageState extends State<AuthPage> with AuthRunner {
         children: [
           ProfileForm(
             key: ValueKey(user.id),
-            actions: ProfileActions(widget.actions.client, user.id),
+            repository: ProfileRepository(widget.actions.client),
           ),
           const SizedBox(height: 16),
           AuthMessage(isLoading: isLoading, message: message, isError: isError),

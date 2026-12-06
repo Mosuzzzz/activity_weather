@@ -1,37 +1,48 @@
+import 'package:activity_weather/data/profile_repository.dart';
 import 'package:activity_weather/screens/profile_form.dart';
-import 'package:activity_weather/state/profile_actions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-class FakeProfileActions extends ProfileActions {
-  FakeProfileActions({this.stored, this.failLoad = false})
-      : super(
-          SupabaseClient(
-            'http://localhost',
-            'test-key',
-            authOptions: const AuthClientOptions(autoRefreshToken: false),
-          ),
-          'user-a',
-        );
+class FakeProfileRepository extends ProfileRepository {
+  FakeProfileRepository({
+    this.stored,
+    this.failLoad = false,
+    this.signedIn = true,
+  }) : super(
+         SupabaseClient(
+           'http://localhost',
+           'test-key',
+           authOptions: const AuthClientOptions(autoRefreshToken: false),
+         ),
+       );
 
-  Profile? stored;
+  Map<String, dynamic>? stored;
   bool failLoad;
+  bool signedIn;
 
   @override
-  Future<Profile?> load() async {
+  Future<Map<String, dynamic>?> readProfile() async {
     if (failLoad) throw Exception('offline');
     return stored;
   }
 
   @override
-  Future<void> save(Profile profile) async => stored = profile;
+  Future<void> saveProfile({
+    required String name,
+    required String? city,
+  }) async {
+    if (!signedIn) throw StateError('กรุณาเข้าสู่ระบบก่อนบันทึก');
+    stored = {'display_name': name, 'preferred_city': city};
+  }
 }
 
 void main() {
-  Future<void> open(WidgetTester tester, FakeProfileActions actions) async {
+  Future<void> open(WidgetTester tester, FakeProfileRepository repo) async {
     await tester.pumpWidget(
-      MaterialApp(home: Scaffold(body: ProfileForm(actions: actions))),
+      MaterialApp(
+        home: Scaffold(body: ProfileForm(repository: repo)),
+      ),
     );
     await tester.pumpAndSettle();
   }
@@ -40,12 +51,13 @@ void main() {
   final city = find.byKey(const Key('preferred_city_input'));
   final button = find.byKey(const Key('profile_button'));
 
-  testWidgets('แสดง profile เดิม แล้วบันทึกค่าใหม่ เมืองว่างเป็น null',
-      (tester) async {
-    final actions = FakeProfileActions(
-      stored: const Profile(displayName: 'Old', preferredCity: 'Korat'),
+  testWidgets('แสดง profile เดิม แล้วบันทึกค่าใหม่ เมืองว่างเป็น null', (
+    tester,
+  ) async {
+    final repo = FakeProfileRepository(
+      stored: {'display_name': 'Old', 'preferred_city': 'Korat'},
     );
-    await open(tester, actions);
+    await open(tester, repo);
     expect(find.text('Old'), findsOneWidget);
     expect(find.text('Korat'), findsOneWidget);
 
@@ -54,25 +66,38 @@ void main() {
     await tester.tap(button);
     await tester.pumpAndSettle();
     expect(find.text('บันทึกโปรไฟล์แล้ว'), findsOneWidget);
-    expect(actions.stored!.displayName, 'New');
-    expect(actions.stored!.preferredCity, isNull);
+    expect(repo.stored!['display_name'], 'New');
+    expect(repo.stored!['preferred_city'], isNull);
   });
 
-  testWidgets('ชื่อว่าง -> ไม่บันทึก', (tester) async {
-    final actions = FakeProfileActions();
-    await open(tester, actions);
+  testWidgets('ยังไม่มี row -> แสดง form ว่าง, ชื่อว่างไม่บันทึก', (
+    tester,
+  ) async {
+    final repo = FakeProfileRepository();
+    await open(tester, repo);
+    expect(name, findsOneWidget);
     await tester.tap(button);
     await tester.pumpAndSettle();
     expect(find.text('กรุณากรอกชื่อที่แสดง'), findsOneWidget);
-    expect(actions.stored, isNull);
+    expect(repo.stored, isNull);
+  });
+
+  testWidgets('ไม่มี session ตอนบันทึก -> แสดง error', (tester) async {
+    final repo = FakeProfileRepository(signedIn: false);
+    await open(tester, repo);
+    await tester.enterText(name, 'Mo');
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(find.text('กรุณาเข้าสู่ระบบก่อนบันทึก'), findsOneWidget);
+    expect(repo.stored, isNull);
   });
 
   testWidgets('โหลดไม่ได้ -> ไม่ให้แก้ จนกว่าจะโหลดใหม่สำเร็จ', (tester) async {
-    final actions = FakeProfileActions(failLoad: true);
-    await open(tester, actions);
+    final repo = FakeProfileRepository(failLoad: true);
+    await open(tester, repo);
     expect(name, findsNothing);
 
-    actions.failLoad = false;
+    repo.failLoad = false;
     await tester.tap(button);
     await tester.pumpAndSettle();
     expect(name, findsOneWidget);

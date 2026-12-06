@@ -1,27 +1,36 @@
 import 'package:flutter/foundation.dart';
 
-
 class Activity {
-    final String id;
-    final String title;
-    final String date;
-    final String detail;
-    final String category;
+  final String id;
+  final String title;
+  final String date;
+  final String detail;
+  final String category;
 
-    const Activity({required this.id, required this.title, this.date = '', this.detail = '', this.category = ''});
+  const Activity({
+    required this.id,
+    required this.title,
+    this.date = '',
+    this.detail = '',
+    this.category = '',
+  });
 
-
-    Activity copyWith({String? id, String? title,String? date,String? detail, String? category}) {
-        return Activity(
-        id: id ?? this.id,
-        title: title ?? this.title,
-        date: date ?? this.date,
-        detail: detail ?? this.detail,
-        category: category ?? this.category,
-        );
-      }
+  Activity copyWith({
+    String? id,
+    String? title,
+    String? date,
+    String? detail,
+    String? category,
+  }) {
+    return Activity(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      date: date ?? this.date,
+      detail: detail ?? this.detail,
+      category: category ?? this.category,
+    );
   }
-
+}
 
 class ActivityStore extends ChangeNotifier {
   final List<Activity> _activities = [];
@@ -48,11 +57,10 @@ class ActivityStore extends ChangeNotifier {
   }
 
   Future<void> fakeSubmit({required bool fail}) async {
-      await Future.delayed(const Duration(seconds: 1));
+    await Future.delayed(const Duration(seconds: 1));
 
-      if (fail) {
-          throw Exception('Mock submit failed');
-        }
+    if (fail) {
+      throw Exception('Mock submit failed');
     }
-
+  }
 }

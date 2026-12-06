@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../state/profile_actions.dart';
+import '../data/profile_repository.dart';
 
 class ProfileForm extends StatefulWidget {
-  const ProfileForm({super.key, required this.actions});
+  const ProfileForm({super.key, required this.repository});
 
-  final ProfileActions actions;
+  final ProfileRepository repository;
 
   @override
   State<ProfileForm> createState() => _ProfileFormState();
@@ -50,6 +50,10 @@ class _ProfileFormState extends State<ProfileForm> {
     } on PostgrestException catch (error) {
       message = error.message;
       isError = true;
+    } on StateError catch (error) {
+      // saveProfile โยนเมื่อไม่มี session
+      message = error.message;
+      isError = true;
     } catch (_) {
       message = 'เกิดข้อผิดพลาด กรุณาลองใหม่';
       isError = true;
@@ -64,26 +68,27 @@ class _ProfileFormState extends State<ProfileForm> {
   }
 
   Future<void> _load() => _run(() async {
-        final profile = await widget.actions.load();
-        if (!mounted) return null;
-        // ยังไม่มีแถวใน profiles -> ใช้ชื่อที่กรอกตอนสมัคร
-        final signUpName = widget.actions.client.auth.currentUser
-            ?.userMetadata?['display_name'] as String?;
-        _nameController.text = profile?.displayName ?? signUpName ?? '';
-        _cityController.text = profile?.preferredCity ?? '';
-        _isLoaded = true;
-        return null;
-      });
+    final row = await widget.repository.readProfile();
+    if (!mounted) return null;
+    // ยังไม่มี row (null) -> แสดง form ว่าง โดยใช้ชื่อที่กรอกตอนสมัครถ้ามี
+    final signUpName =
+        widget.repository.client.auth.currentUser?.userMetadata?['display_name']
+            as String?;
+    _nameController.text = row?['display_name'] as String? ?? signUpName ?? '';
+    _cityController.text = row?['preferred_city'] as String? ?? '';
+    _isLoaded = true;
+    return null;
+  });
 
   void _save() {
     if (!_formKey.currentState!.validate()) return;
+    final name = _nameController.text.trim();
     final city = _cityController.text.trim();
-    final profile = Profile(
-      displayName: _nameController.text.trim(),
-      preferredCity: city.isEmpty ? null : city,
-    );
     _run(() async {
-      await widget.actions.save(profile);
+      await widget.repository.saveProfile(
+        name: name,
+        city: city.isEmpty ? null : city,
+      );
       return 'บันทึกโปรไฟล์แล้ว';
     });
   }
@@ -132,7 +137,9 @@ class _ProfileFormState extends State<ProfileForm> {
           FilledButton(
             key: const Key('profile_button'),
             onPressed: _isLoading ? null : (_isLoaded ? _save : _load),
-            child: Text(_isLoaded || _isLoading ? 'บันทึกโปรไฟล์' : 'ลองโหลดใหม่'),
+            child: Text(
+              _isLoaded || _isLoading ? 'บันทึกโปรไฟล์' : 'ลองโหลดใหม่',
+            ),
           ),
         ],
       ),

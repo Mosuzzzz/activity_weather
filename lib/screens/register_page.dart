@@ -5,7 +5,11 @@ import 'auth_form.dart';
 
 /// หน้าสมัครสมาชิก: pop กลับพร้อมข้อความผลลัพธ์เมื่อสมัครสำเร็จ
 class RegisterPage extends StatefulWidget {
-  const RegisterPage({super.key, required this.actions, this.initialEmail = ''});
+  const RegisterPage({
+    super.key,
+    required this.actions,
+    this.initialEmail = '',
+  });
 
   final AuthActions actions;
   final String initialEmail;
@@ -17,7 +21,9 @@ class RegisterPage extends StatefulWidget {
 class _RegisterPageState extends State<RegisterPage> with AuthRunner {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
-  late final _emailController = TextEditingController(text: widget.initialEmail);
+  late final _emailController = TextEditingController(
+    text: widget.initialEmail,
+  );
   final _passwordController = TextEditingController();
 
   @override

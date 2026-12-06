@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../state/activity_store.dart';
 
 class ActivityFormPage extends StatefulWidget {
@@ -62,12 +63,26 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
       if (!mounted) return;
       final now = DateTime.now();
       const thaiMonths = [
-        '', 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
-        'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.',
+        '',
+        'ม.ค.',
+        'ก.พ.',
+        'มี.ค.',
+        'เม.ย.',
+        'พ.ค.',
+        'มิ.ย.',
+        'ก.ค.',
+        'ส.ค.',
+        'ก.ย.',
+        'ต.ค.',
+        'พ.ย.',
+        'ธ.ค.',
       ];
-      final formattedDate = '${now.day} ${thaiMonths[now.month]} ${now.year + 543}';
+      final formattedDate =
+          '${now.day} ${thaiMonths[now.month]} ${now.year + 543}';
       final activity = Activity(
-        id: widget.activity?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
+        id:
+            widget.activity?.id ??
+            DateTime.now().microsecondsSinceEpoch.toString(),
         title: _nameController.text.trim(),
         category: _category!,
         detail: _noteController.text.trim(),
@@ -109,7 +124,9 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.activity == null ? 'เพิ่มกิจกรรม' : 'แก้ไขกิจกรรม')),
+      appBar: AppBar(
+        title: Text(widget.activity == null ? 'เพิ่มกิจกรรม' : 'แก้ไขกิจกรรม'),
+      ),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Form(
@@ -230,7 +247,10 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
-                child: Text(_isSubmitting ? 'กำลังบันทึก…' : 'บันทึกกิจกรรม', style: const TextStyle(fontSize: 16)),
+                child: Text(
+                  _isSubmitting ? 'กำลังบันทึก…' : 'บันทึกกิจกรรม',
+                  style: const TextStyle(fontSize: 16),
+                ),
               ),
             ],
           ),

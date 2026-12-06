@@ -122,7 +122,11 @@ class AuthMessage extends StatelessWidget {
 }
 
 class EmailField extends StatelessWidget {
-  const EmailField({super.key, required this.controller, required this.enabled});
+  const EmailField({
+    super.key,
+    required this.controller,
+    required this.enabled,
+  });
 
   final TextEditingController controller;
   final bool enabled;
@@ -140,14 +144,19 @@ class EmailField extends StatelessWidget {
         prefixIcon: Icon(Icons.email_outlined),
         border: OutlineInputBorder(),
       ),
-      validator: (value) =>
-          (value ?? '').trim().contains('@') ? null : 'กรุณากรอกอีเมลให้ถูกต้อง',
+      validator: (value) => (value ?? '').trim().contains('@')
+          ? null
+          : 'กรุณากรอกอีเมลให้ถูกต้อง',
     );
   }
 }
 
 class PasswordField extends StatelessWidget {
-  const PasswordField({super.key, required this.controller, required this.enabled});
+  const PasswordField({
+    super.key,
+    required this.controller,
+    required this.enabled,
+  });
 
   final TextEditingController controller;
   final bool enabled;
@@ -164,8 +173,9 @@ class PasswordField extends StatelessWidget {
         prefixIcon: Icon(Icons.lock_outline),
         border: OutlineInputBorder(),
       ),
-      validator: (value) =>
-          (value ?? '').length >= 6 ? null : 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร',
+      validator: (value) => (value ?? '').length >= 6
+          ? null
+          : 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร',
     );
   }
 }

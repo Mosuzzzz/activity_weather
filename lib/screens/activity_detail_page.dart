@@ -49,10 +49,7 @@ class ActivityDetailPage extends StatelessWidget {
             ],
             const Text(
               'รายละเอียด / หมายเหตุ',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(

@@ -35,8 +35,14 @@ class _ActivityListPageState extends State<ActivityListPage> {
         title: const Text('ลบกิจกรรม?'),
         content: Text('ต้องการลบ “${activity.title}” หรือไม่'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('ยกเลิก')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('ลบ')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('ยกเลิก'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('ลบ'),
+          ),
         ],
       ),
     );
@@ -62,7 +68,8 @@ class _ActivityListPageState extends State<ActivityListPage> {
             onPressed: () => Navigator.push<void>(
               context,
               MaterialPageRoute<void>(
-                builder: (_) => AuthPage(actions: AuthActions(Supabase.instance.client)),
+                builder: (_) =>
+                    AuthPage(actions: AuthActions(Supabase.instance.client)),
               ),
             ),
           ),
@@ -72,7 +79,8 @@ class _ActivityListPageState extends State<ActivityListPage> {
         listenable: _store,
         builder: (context, _) {
           final activities = _store.activities;
-          if (activities.isEmpty) return const Center(child: Text('ยังไม่มีกิจกรรม'));
+          if (activities.isEmpty)
+            return const Center(child: Text('ยังไม่มีกิจกรรม'));
           return ListView.separated(
             itemCount: activities.length,
             separatorBuilder: (_, __) => const Divider(height: 1),
@@ -89,19 +97,22 @@ class _ActivityListPageState extends State<ActivityListPage> {
                   onPressed: () => Navigator.push<void>(
                     context,
                     MaterialPageRoute<void>(
-                      builder: (_) => ActivityDetailPage(item: {
-                        'title': activity.title,
-                        'date': activity.date,
-                        'detail': activity.detail,
-                        'category': activity.category,
-                      }),
+                      builder: (_) => ActivityDetailPage(
+                        item: {
+                          'title': activity.title,
+                          'date': activity.date,
+                          'detail': activity.detail,
+                          'category': activity.category,
+                        },
+                      ),
                     ),
                   ),
                 ),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (activity.category.isNotEmpty) Chip(label: Text(activity.category)),
+                    if (activity.category.isNotEmpty)
+                      Chip(label: Text(activity.category)),
                     IconButton(
                       key: Key('delete_${activity.id}'),
                       tooltip: 'ลบกิจกรรม',
