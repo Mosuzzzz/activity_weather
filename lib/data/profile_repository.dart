@@ -20,10 +20,7 @@ class ProfileRepository {
   }
 
   /// upsert ต้องมีทั้ง INSERT และ UPDATE policy ใน RLS
-  Future<void> saveProfile({
-    required String name,
-    required String? city,
-  }) async {
+  Future<void> saveProfile({required String name, required String city}) async {
     final uid = client.auth.currentUser?.id;
     if (uid == null) {
       throw StateError('กรุณาเข้าสู่ระบบก่อนบันทึก');

@@ -85,10 +85,7 @@ class _ProfileFormState extends State<ProfileForm> {
     final name = _nameController.text.trim();
     final city = _cityController.text.trim();
     _run(() async {
-      await widget.repository.saveProfile(
-        name: name,
-        city: city.isEmpty ? null : city,
-      );
+      await widget.repository.saveProfile(name: name, city: city);
       return 'บันทึกโปรไฟล์แล้ว';
     });
   }
@@ -118,9 +115,11 @@ class _ProfileFormState extends State<ProfileForm> {
               controller: _cityController,
               enabled: !_isLoading,
               decoration: const InputDecoration(
-                labelText: 'เมืองที่ชอบ (ไม่บังคับ)',
+                labelText: 'เมืองที่ชอบ',
                 border: OutlineInputBorder(),
               ),
+              validator: (value) =>
+                  (value ?? '').trim().isEmpty ? 'กรุณากรอกเมืองที่ชอบ' : null,
             ),
             const SizedBox(height: 16),
           ],
