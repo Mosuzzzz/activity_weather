@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../data/profile_repository.dart';
@@ -5,6 +6,7 @@ import '../state/auth_actions.dart';
 import 'auth_form.dart';
 import 'profile_form.dart';
 import 'register_page.dart';
+import 'rls_debug_panel.dart';
 
 /// หน้าเข้าใช้ (และแสดงโปรไฟล์เมื่อเข้าใช้แล้ว)
 class AuthPage extends StatefulWidget {
@@ -85,6 +87,10 @@ class _AuthPageState extends State<AuthPage> with AuthRunner {
             onPressed: isLoading ? null : _signOut,
             child: const Text('ออกจากระบบ'),
           ),
+          if (kDebugMode) ...[
+            const SizedBox(height: 24),
+            RlsDebugPanel(client: widget.actions.client),
+          ],
         ],
       );
     }
