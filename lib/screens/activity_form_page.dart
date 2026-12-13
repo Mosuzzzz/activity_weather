@@ -62,23 +62,6 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
 
       if (!mounted) return;
       final now = DateTime.now();
-      const thaiMonths = [
-        '',
-        'ม.ค.',
-        'ก.พ.',
-        'มี.ค.',
-        'เม.ย.',
-        'พ.ค.',
-        'มิ.ย.',
-        'ก.ค.',
-        'ส.ค.',
-        'ก.ย.',
-        'ต.ค.',
-        'พ.ย.',
-        'ธ.ค.',
-      ];
-      final formattedDate =
-          '${now.day} ${thaiMonths[now.month]} ${now.year + 543}';
       final activity = Activity(
         id:
             widget.activity?.id ??
@@ -86,16 +69,19 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
         title: _nameController.text.trim(),
         category: _category!,
         detail: _noteController.text.trim(),
-        date: widget.activity?.date ?? formattedDate,
+        date: widget.activity?.date ?? formatThaiDate(now),
+        startedAt: widget.activity?.startedAt ?? now.toIso8601String(),
       );
 
-      if (widget.store != null) {
+      final store = widget.store;
+      if (store != null) {
         if (widget.activity == null) {
-          widget.store!.add(activity);
+          await store.add(activity);
         } else {
-          widget.store!.update(activity);
+          await store.update(activity);
         }
       }
+      if (!mounted) return;
 
       setState(() {
         _submitSucceeded = true;

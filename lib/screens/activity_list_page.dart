@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../data/activity_repository.dart';
 import '../state/activity_store.dart';
 import '../state/auth_actions.dart';
 import 'activity_detail_page.dart';
@@ -46,7 +48,87 @@ class _ActivityListPageState extends State<ActivityListPage> {
         ],
       ),
     );
-    if (shouldDelete == true) _store.removeById(activity.id);
+    if (shouldDelete != true) return;
+    try {
+      await _store.removeById(activity.id);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('ลบไม่สำเร็จ: $error')));
+    }
+  }
+
+  /// เครื่องมือทดสอบเท่านั้น: ลองแก้/ลบกิจกรรมด้วย id ที่พิมพ์เอง
+  /// (ใช้ทดสอบว่าบัญชีอื่นแก้/ลบของเจ้าของไม่ได้) แสดงเฉพาะ debug mode
+  Future<void> _openOwnerCheck() async {
+    final db = _store.db;
+    final uid = _store.currentUserId?.call();
+    if (db == null || uid == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('กรุณาเข้าสู่ระบบก่อน')));
+      return;
+    }
+    final idController = TextEditingController();
+    String? result;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          Future<void> attempt(bool delete) async {
+            final id = int.tryParse(idController.text.trim());
+            if (id == null) {
+              setDialogState(() => result = 'กรุณาใส่ id เป็นตัวเลข');
+              return;
+            }
+            final count = delete
+                ? await deleteActivity(db, id, uid)
+                : await updateActivity(
+                    db, id, {'title': 'ถูกแก้โดยบัญชีอื่น'}, uid);
+            setDialogState(() => result =
+                '${delete ? 'ลบ' : 'แก้'}ได้ $count แถว (id $id)');
+            await _store.load();
+          }
+
+          return AlertDialog(
+            title: const Text('ทดสอบเจ้าของ (debug)'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('ผู้ใช้ปัจจุบัน: $uid',
+                    style: const TextStyle(fontSize: 12)),
+                TextField(
+                  key: const Key('owner_check_id'),
+                  controller: idController,
+                  keyboardType: TextInputType.number,
+                  decoration:
+                      const InputDecoration(labelText: 'id ของกิจกรรม'),
+                ),
+                if (result != null) ...[
+                  const SizedBox(height: 12),
+                  Text(result!, key: const Key('owner_check_result')),
+                ],
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => attempt(false),
+                child: const Text('ลองแก้'),
+              ),
+              TextButton(
+                onPressed: () => attempt(true),
+                child: const Text('ลองลบ'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('ปิด'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+    idController.dispose();
   }
 
   @override
@@ -61,6 +143,13 @@ class _ActivityListPageState extends State<ActivityListPage> {
       appBar: AppBar(
         title: const Text('กิจกรรม'),
         actions: [
+          if (kDebugMode && _store.db != null)
+            IconButton(
+              key: const Key('owner_check_button'),
+              tooltip: 'ทดสอบเจ้าของ',
+              icon: const Icon(Icons.bug_report_outlined),
+              onPressed: _openOwnerCheck,
+            ),
           IconButton(
             key: const Key('account_button'),
             tooltip: 'บัญชีผู้ใช้',
@@ -90,7 +179,9 @@ class _ActivityListPageState extends State<ActivityListPage> {
                 key: ValueKey(activity.id),
                 onTap: () => _openForm(activity),
                 title: Text(activity.title),
-                subtitle: Text(activity.date),
+                subtitle: Text(kDebugMode && _store.db != null
+                    ? '#${activity.id} · ${activity.date}'
+                    : activity.date),
                 leading: IconButton(
                   tooltip: 'ดูรายละเอียด',
                   icon: const Icon(Icons.info_outline),
