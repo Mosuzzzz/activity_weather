@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/activity_repository.dart';
+import '../data/weather_cache_repository.dart';
 import '../state/activity_store.dart';
 import '../state/auth_actions.dart';
 import 'activity_detail_page.dart';
@@ -157,7 +158,13 @@ class _ActivityListPageState extends State<ActivityListPage> {
             icon: const Icon(Icons.wb_sunny_outlined),
             onPressed: () => Navigator.push<void>(
               context,
-              MaterialPageRoute<void>(builder: (_) => const WeatherPage()),
+              MaterialPageRoute<void>(
+                builder: (_) => WeatherPage(
+                  cache: _store.db == null
+                      ? null
+                      : WeatherCacheRepository(_store.db!),
+                ),
+              ),
             ),
           ),
           IconButton(
