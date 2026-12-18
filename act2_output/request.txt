@@ -1,0 +1,3 @@
+Request: GET https://api.openweathermap.org/data/2.5/weather?lat=14.97066&lon=102.10196&appid=REDACTED&units=metric
+HTTP status: 200
+Fetched at (UTC): 2026-12-18T15:55:59Z
