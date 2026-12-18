@@ -8,6 +8,7 @@ import '../state/auth_actions.dart';
 import 'activity_detail_page.dart';
 import 'activity_form_page.dart';
 import 'auth_page.dart';
+import 'weather_page.dart';
 
 class ActivityListPage extends StatefulWidget {
   const ActivityListPage({super.key, this.store});
@@ -150,6 +151,15 @@ class _ActivityListPageState extends State<ActivityListPage> {
               icon: const Icon(Icons.bug_report_outlined),
               onPressed: _openOwnerCheck,
             ),
+          IconButton(
+            key: const Key('weather_button'),
+            tooltip: 'ข้อมูลอากาศ',
+            icon: const Icon(Icons.wb_sunny_outlined),
+            onPressed: () => Navigator.push<void>(
+              context,
+              MaterialPageRoute<void>(builder: (_) => const WeatherPage()),
+            ),
+          ),
           IconButton(
             key: const Key('account_button'),
             tooltip: 'บัญชีผู้ใช้',
