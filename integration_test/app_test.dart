@@ -128,6 +128,24 @@ void main() {
     expect(titleFinder, findsOneWidget, reason: 'A ต้องเห็นกิจกรรมที่สร้าง');
     log('A sees own activity: true (items=${store.activities.length})');
 
+    // 1b) เปิดแอปใหม่: สร้าง store และเปิดฐานข้อมูลใหม่ แล้ว pump แอปใหม่ทั้งหมด
+    //     (จำลองการเปิดแอปใหม่ใน process เดิม · session ของ Supabase ยังอยู่)
+    await tester.pumpWidget(const SizedBox());
+    final db2 = await openActivityDatabase();
+    final store2 =
+        ActivityStore(db: db2, currentUserId: () => auth.currentUser?.id);
+    await store2.load();
+    await tester.pumpWidget(MyApp(store: store2));
+    await pumpUntilFound(tester, titleFinder);
+    log('after reopen: signed in=${auth.currentUser != null} '
+        'A activity visible=${titleFinder.evaluate().isNotEmpty}');
+    expect(titleFinder, findsOneWidget, reason: 'เปิดแอปใหม่แล้วกิจกรรมต้องยังอยู่');
+    // กลับไปใช้ store เดิมต่อ (ผูกกับ onAuthStateChange แล้ว)
+    // ถอดหน้าจอออกก่อน เพื่อไม่ให้ State ของหน้ารายการยังอ้าง store2
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(MyApp(store: store));
+    await tester.pump(const Duration(seconds: 1));
+
     // 2) ออกจากระบบ
     await signOut('A');
     log('after sign out: A activity visible=${titleFinder.evaluate().isNotEmpty} '
@@ -135,11 +153,16 @@ void main() {
     expect(titleFinder, findsNothing);
     expect(store.activities, isEmpty);
 
-    // 2b) ยังไม่ login แล้วลองเพิ่มกิจกรรม: บันทึกผลจริงที่หน้าจอแสดง
-    final loggedOutResult = await addActivity('W8 live no-login');
-    log('signed-out add activity → "$loggedOutResult" '
+    // 2b) ยังไม่ login แล้วกดเพิ่มกิจกรรม: ต้องแจ้ง "กรุณาเข้าสู่ระบบก่อน" และไม่เปิดฟอร์ม
+    await tester.tap(find.byKey(const Key('add_activity_fab')));
+    await pumpUntilFound(tester, find.text('กรุณาเข้าสู่ระบบก่อน'));
+    log('signed-out tap add: snackbar=${find.text('กรุณาเข้าสู่ระบบก่อน').evaluate().isNotEmpty} '
+        'form opened=${find.byType(ActivityFormPage).evaluate().isNotEmpty} '
         'items=${store.activities.length}');
+    expect(find.text('กรุณาเข้าสู่ระบบก่อน'), findsOneWidget);
+    expect(find.byType(ActivityFormPage), findsNothing);
     expect(store.activities, isEmpty);
+    await tester.pump(const Duration(seconds: 5)); // รอ SnackBar หาย
 
     // 3) B เข้าสู่ระบบ ต้องไม่เห็นกิจกรรมของ A
     await signIn(bEmail, bPassword, 'B');

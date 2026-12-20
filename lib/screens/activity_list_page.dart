@@ -24,6 +24,12 @@ class _ActivityListPageState extends State<ActivityListPage> {
   late final ActivityStore _store = widget.store ?? ActivityStore();
 
   Future<void> _openForm([Activity? activity]) async {
+    // ใช้ฐานข้อมูลจริงแต่ยังไม่ login: ไม่เปิดฟอร์ม เพราะบันทึกไม่ได้ (ไม่มี user_id)
+    if (_store.db != null && _store.currentUserId?.call() == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('กรุณาเข้าสู่ระบบก่อน')));
+      return;
+    }
     await Navigator.push<void>(
       context,
       MaterialPageRoute<void>(

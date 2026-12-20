@@ -92,12 +92,23 @@ void main() {
         .eq('user_id', aId)
         .select();
     expect(updated, isEmpty);
-    final deleted = await b
-        .from('profiles')
-        .delete()
-        .eq('user_id', aId)
-        .select();
-    expect(deleted, isEmpty);
+    // ลบ: ต้องลบแถวของ A ไม่ได้ ยอมรับได้ 2 แบบ
+    //  - RLS กรองแถว → ลบได้ 0 แถว
+    //  - role authenticated ไม่มีสิทธิ์ DELETE บนตาราง → PostgrestException 42501
+    try {
+      final deleted = await b
+          .from('profiles')
+          .delete()
+          .eq('user_id', aId)
+          .select();
+      // ignore: avoid_print
+      print('RLS delete by B → ${deleted.length} rows');
+      expect(deleted, isEmpty);
+    } on PostgrestException catch (e) {
+      // ignore: avoid_print
+      print('RLS delete by B → denied (${e.code}: ${e.message})');
+      expect(e.code, '42501');
+    }
 
     // upsert ด้วย user_id ของ A -> INSERT/UPDATE policy ปฏิเสธ
     await expectLater(
@@ -108,6 +119,8 @@ void main() {
       }),
       throwsA(isA<PostgrestException>()),
     );
+    // ignore: avoid_print
+    print('RLS upsert by B with A user_id → rejected');
   }, skip: skip);
 
   test('3. กลับเข้า A ตรวจว่าข้อมูลเดิมไม่เปลี่ยน', () async {
