@@ -46,3 +46,6 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Secrets for live tests (do not commit)
+dart_defines.local.json
