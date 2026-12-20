@@ -34,8 +34,9 @@ void main() {
     // Fill note
     await tester.enterText(find.byKey(const Key('note_input')), 'รายละเอียดทดสอบ');
 
-    // Submit form
+    // Submit form: รอ fakeSubmit (1 วินาที) และหน่วงก่อนปิดหน้า (1.5 วินาที)
     await tester.tap(find.byKey(const Key('submit_button')));
+    await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
 
     // Verify returning to list and new item is visible

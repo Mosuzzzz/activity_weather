@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../state/activity_store.dart';
+import '../validators/activity_validator.dart';
 
 class ActivityFormPage extends StatefulWidget {
   const ActivityFormPage({super.key, this.store, this.activity});
@@ -129,16 +130,7 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
                   border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.edit_note),
                 ),
-                validator: (value) {
-                  final trimmed = value?.trim() ?? '';
-                  if (trimmed.isEmpty) {
-                    return 'กรุณากรอกชื่อ';
-                  }
-                  if ((value ?? '').length > 60 || trimmed.length > 60) {
-                    return 'ชื่อยาวเกิน 60 ตัวอักษร';
-                  }
-                  return null;
-                },
+                validator: validateActivityName,
               ),
 
               const SizedBox(height: 20),

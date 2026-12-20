@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:activity_weather/screens/activity_form_page.dart';
+import 'package:activity_weather/state/activity_store.dart';
 
 void main() {
   Widget createFormWidget() {
@@ -82,8 +83,12 @@ void main() {
       await tester.tap(find.text('การเรียน').last);
       await tester.pumpAndSettle();
 
-      // Submit
+      // Submit: รอ fakeSubmit (1 วินาที) และหน่วงก่อนปิดหน้า (1.5 วินาที) ให้ครบ
       await tester.tap(find.byKey(const Key('submit_button')));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+      expect(find.text('บันทึกสำเร็จ'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 2));
       await tester.pumpAndSettle();
 
       // ต้องไม่แสดงข้อความเตือนหมายเหตุ และผ่านการตรวจ
@@ -104,7 +109,12 @@ void main() {
       await tester.tap(find.text('สุขภาพ').last);
       await tester.pumpAndSettle();
 
+      // Submit: รอ fakeSubmit (1 วินาที) และหน่วงก่อนปิดหน้า (1.5 วินาที) ให้ครบ
       await tester.tap(find.byKey(const Key('submit_button')));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+      expect(find.text('บันทึกสำเร็จ'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 2));
       await tester.pumpAndSettle();
 
       // ต้องผ่านการตรวจ ไม่มี error ของหมายเหตุ
@@ -122,6 +132,27 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('หมายเหตุยาวเกิน 240 ตัวอักษร'), findsOneWidget);
+    });
+
+    // Act 1 กรณีชื่อว่าง: ต้อง "ไม่บันทึกรายการ" ด้วย
+    // ใช้ ActivityStore() แบบไม่มี db = เก็บใน memory (fake repository แทน SQLite)
+    testWidgets('เคสที่ 8: ชื่อว่างแล้วกดบันทึก -> ไม่มีรายการถูกบันทึก',
+        (WidgetTester tester) async {
+      final store = ActivityStore();
+      await tester.pumpWidget(MaterialApp(home: ActivityFormPage(store: store)));
+
+      await tester.tap(find.byKey(const Key('category_dropdown')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('สุขภาพ').last);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('submit_button')));
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+
+      expect(find.text('กรุณากรอกชื่อ'), findsOneWidget);
+      expect(store.activities, isEmpty);
+      expect(find.byType(ActivityFormPage), findsOneWidget);
     });
   });
 }
